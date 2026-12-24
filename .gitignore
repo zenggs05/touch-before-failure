@@ -1,0 +1,33 @@
+# Python environments and build products
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Local tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.idea/
+.vscode/
+
+# Generated experiment outputs (curated figures can go in reports/figures/)
+artifacts/
+data/raw/
+data/interim/
+runs/
+outputs/
+checkpoints/
+media/raw/
+
+# Secrets and machine-specific files
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+.DS_Store
