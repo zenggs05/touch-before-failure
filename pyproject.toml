@@ -19,6 +19,7 @@ dev = [
     "pytest>=8,<10",
     "ruff>=0.8,<1",
     "matplotlib>=3.8,<4",
+    "imageio-ffmpeg>=0.5,<1",
 ]
 
 [tool.setuptools.packages.find]

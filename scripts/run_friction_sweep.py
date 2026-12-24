@@ -56,7 +56,11 @@ def main() -> int:
 
         for result in results:
             rows, _, _ = run_sliding_block(friction=result["friction"])
-            plt.plot([row["time_s"] for row in rows], [row["x_m"] for row in rows], label=f"μ={result['friction']:g}")
+            plt.plot(
+                [row["time_s"] for row in rows],
+                [row["x_m"] for row in rows],
+                label=f"μ={result['friction']:g}",
+            )
         plt.xlabel("Time (s)")
         plt.ylabel("Block x position (m)")
         plt.title("Week 1: effect of friction on sliding")

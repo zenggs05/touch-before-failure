@@ -1,0 +1,31 @@
+{
+  "python_version": "3.12.13",
+  "mujoco_version": "4.2.0",
+  "block_mass_kg": 0.2,
+  "push_force_n": 1.2,
+  "push_start_s": 0.2,
+  "duration_s": 1.2,
+  "timestep_s": 0.002,
+  "results": [
+    {
+      "friction": 0.2,
+      "final_x_m": 2.025392192218755,
+      "file": "friction_0.2.csv"
+    },
+    {
+      "friction": 0.4,
+      "final_x_m": 1.0435878072943139,
+      "file": "friction_0.4.csv"
+    },
+    {
+      "friction": 0.8,
+      "final_x_m": 0.006870349405957582,
+      "file": "friction_0.8.csv"
+    },
+    {
+      "friction": 1.2,
+      "final_x_m": 0.004808430679290913,
+      "file": "friction_1.2.csv"
+    }
+  ]
+}

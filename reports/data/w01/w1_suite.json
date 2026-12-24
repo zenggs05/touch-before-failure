@@ -1,0 +1,95 @@
+{
+  "generated_at_local": "2026-12-24T15:03:30.924388+08:00",
+  "environment": {
+    "python_version": "3.12.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mujoco_version": "4.2.0",
+    "timestep_s": 0.002,
+    "block_mass_kg": 0.2
+  },
+  "sampling_convention": "mj_step then mj_forward; state and contact refer to post-step time",
+  "joint_motor": {
+    "drive_force_n": 0.25,
+    "duration_s": 0.6,
+    "final_position_m": 0.15078394387158303
+  },
+  "position_control": {
+    "target_m": 0.15,
+    "duration_s": 0.8,
+    "force_law": "clip(6*(target-qpos)-1.8*qvel, -1, 1)",
+    "final_position_m": 0.14706306335756553,
+    "final_error_m": 0.002936936642434468
+  },
+  "velocity_control": {
+    "target_m_s": 0.2,
+    "duration_s": 0.8,
+    "force_law": "clip(2*(target-qvel), -1, 1)",
+    "final_velocity_m_s": 0.190436686575404,
+    "final_error_m_s": 0.009563313424596015
+  },
+  "drop_contact": {
+    "initial_center_height_m": 0.08,
+    "box_half_height_m": 0.04,
+    "push_force_n": 0,
+    "duration_s": 0.25,
+    "first_contact_time_s": 0.09000000000000007,
+    "pre_contact_vertical_velocity_m_s": -0.8632799999999998,
+    "first_contact_vertical_velocity_m_s": -0.8828999999999998,
+    "first_contact_distance_m": -0.0006134000000000139,
+    "first_contact_normal_force_proxy_n": 20.833560184421064,
+    "final_center_height_m": 0.039927188500114896
+  },
+  "deterministic_replay": {
+    "identical_initial_state_and_parameters": true,
+    "trial_count": 3,
+    "all_recorded_rows_exactly_equal": true,
+    "max_absolute_numeric_difference": 0.0,
+    "final_x_m": 1.0435878072943139,
+    "not_statistical_replication": true
+  },
+  "outputs": [
+    "joint_motor.csv",
+    "joint_position_control.csv",
+    "joint_velocity_control.csv",
+    "drop_contact.csv",
+    "replay_1.csv",
+    "replay_2.csv",
+    "replay_3.csv",
+    "joint_feedback.png",
+    "drop_contact.png",
+    "sliding_demo.mp4"
+  ],
+  "video": {
+    "file": "sliding_demo.mp4",
+    "frame_count": 21,
+    "frame_times_s": [
+      0.002,
+      0.04200000000000002,
+      0.08200000000000006,
+      0.1220000000000001,
+      0.16200000000000012,
+      0.20200000000000015,
+      0.2420000000000002,
+      0.2820000000000002,
+      0.32200000000000023,
+      0.36200000000000027,
+      0.4020000000000003,
+      0.44200000000000034,
+      0.4820000000000004,
+      0.5220000000000004,
+      0.5620000000000004,
+      0.6020000000000004,
+      0.6420000000000005,
+      0.6820000000000005,
+      0.7220000000000005,
+      0.7620000000000006,
+      0.8000000000000006
+    ],
+    "playback_fps": 25,
+    "simulation_duration_s": 0.8,
+    "friction_coefficient": 0.4,
+    "push_force_n": 1.2,
+    "push_start_s": 0.2,
+    "source": "MuJoCo Renderer from post-step, mj_forward-refreshed states"
+  }
+}

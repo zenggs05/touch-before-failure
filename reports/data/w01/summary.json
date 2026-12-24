@@ -1,0 +1,22 @@
+{
+  "python_version": "3.12.13",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "mujoco_version": "4.2.0",
+  "timestep_s": 0.002,
+  "block_mass_kg": 0.2,
+  "friction_coefficient": 0.4,
+  "push_force_n": 1.2,
+  "push_start_s": 0.2,
+  "duration_s": 1.2,
+  "joint_final_position_m": 0.15078394387158303,
+  "block_final_x_m": 1.0435878072943139,
+  "block_contact_observed": true,
+  "rendered_frame": true,
+  "rendered_at_time_s": 0.25,
+  "render_error": null,
+  "outputs": [
+    "joint_motor.csv",
+    "sliding_block.csv",
+    "sliding_block.png"
+  ]
+}
