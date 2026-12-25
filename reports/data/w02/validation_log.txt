@@ -1,0 +1,15 @@
+Actual local time: 2026-12-25T09:13:57.9792517+08:00
+Environment: Windows PowerShell, project root D:\zgs_project\Touch Before Failure
+
+COMMAND: .\.venv\Scripts\python.exe scripts/run_w2_suite.py --output-dir artifacts/w02
+W2 suite: D:\zgs_project\Touch Before Failure\artifacts\w02
+Fixed: {'trial_count': 10, 'identical_initial_state_and_parameters': True, 'not_independent_random_samples': True, 'all_success': True, 'all_recorded_rows_exactly_equal': True, 'success_count': 10}
+Perturbation outcomes: [('perturb_x_plus_10mm', 'SUCCESS'), ('perturb_x_minus_10mm', 'SUCCESS'), ('perturb_y_plus_5mm', 'SUCCESS'), ('perturb_y_minus_5mm', 'SUCCESS'), ('perturb_diag_plus_15_8mm', 'SUCCESS'), ('perturb_diag_minus_15_8mm', 'SUCCESS'), ('perturb_diag_plus_25_15mm', 'OBJECT_DROPPED'), ('perturb_diag_minus_25_15mm', 'SUCCESS')]
+Fault outcomes: [('fault_no_close', 'GRASP_TIMEOUT'), ('fault_no_lift', 'OBJECT_DROPPED'), ('fault_lowered_palm', 'COLLISION_FAILURE')]
+Video: {'file': 'pinch_lift_baseline.mp4', 'frame_count': 46, 'frame_times_s': [0.002, 0.022000000000000006, 0.04200000000000002, 0.06200000000000004, 0.08200000000000006, 0.10200000000000008, 0.1220000000000001, 0.1420000000000001, 0.16200000000000012, 0.18200000000000013, 0.20200000000000015, 0.22200000000000017, 0.2420000000000002, 0.2620000000000002, 0.2820000000000002, 0.3020000000000002, 0.32200000000000023, 0.34200000000000025, 0.36200000000000027, 0.3820000000000003, 0.4020000000000003, 0.4220000000000003, 0.44200000000000034, 0.46200000000000035, 0.4820000000000004, 0.5020000000000003, 0.5220000000000004, 0.5420000000000004, 0.5620000000000004, 0.5820000000000004, 0.6020000000000004, 0.6220000000000004, 0.6420000000000005, 0.6620000000000005, 0.6820000000000005, 0.7020000000000005, 0.7220000000000005, 0.7420000000000005, 0.7620000000000006, 0.7820000000000006, 0.8020000000000006, 0.8220000000000006, 0.8420000000000006, 0.8620000000000007, 0.8820000000000007, 0.9020000000000007], 'first_frame_time_s': 0.002, 'last_frame_time_s': 0.9020000000000007, 'playback_fps': 50, 'width_px': 640, 'height_px': 480, 'camera': 'overview', 'source_csv': 'fixed_01.csv', 'csv_replay_exactly_equal': True, 'sampling_note': 'Frames are post-step states at 10-step intervals; first frame is at 0.002 s.'}
+COMMAND: .\.venv\Scripts\python.exe -m pytest -q
+....................                                                     [100%]
+20 passed in 0.58s
+COMMAND: .\.venv\Scripts\python.exe -m ruff check src scripts tests
+All checks passed!
+Validation completed: 2026-12-25T09:14:02.3667324+08:00
