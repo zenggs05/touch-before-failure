@@ -81,4 +81,4 @@ uv sync --locked --extra dev --python 3.12
 .\.venv\Scripts\python.exe scripts/publish_w2_evidence.py --source artifacts/w02
 ```
 
-本机最终检查为全仓库 **20 passed**（W1 9 + W2 11），Ruff `All checks passed!`。这些检查支撑“代码和证据可在当前环境运行”，**不支撑**未知物体、未知质量/摩擦、实物夹爪或触觉传感器的泛化结论。W3 才应以指—物相对切向运动与接触持续性定义滑移事件，明确坐标系、采样率和标签误差；W2 的 `OBJECT_DROPPED` 不是提前预测标签。项目所有者亲自复跑与解释的学习验收仍需由本人进行，不能由自动测试或助手书写的第一人称稿代替。
+本机最终检查为全仓库 **20 passed**（W1 9 + W2 11），Ruff `All checks passed!`。另从提交 `427a437` 独立检出并用锁定依赖复跑：模型原始 SHA-256、21 条 episode 汇总与预声明扰动矩阵一致，22 份 CSV、4 张 PNG 和 1 个 MP4 共 27 个生成输出与本地正式副本逐字节一致。首次从 `5b497ff` 检出时，22 CSV 虽一致，Windows 换行转换却使 MJCF 原始文件哈希不符；通过 [`.gitattributes`](../../.gitattributes) 固定 LF 后才解决。详见[第 6 天实做日志](../../docs/w02_daily_plan_and_log.md)。这支撑**同一台 Windows 主机上的干净检出复现**，不支撑跨平台字节一致，也**不支撑**未知物体、未知质量/摩擦、实物夹爪或触觉传感器的泛化结论。W3 才应以指—物相对切向运动与接触持续性定义滑移事件，明确坐标系、采样率和标签误差；W2 的 `OBJECT_DROPPED` 不是提前预测标签。项目所有者亲自复跑与解释的学习验收仍需由本人进行，不能由自动测试或助手书写的第一人称稿代替。

@@ -17,7 +17,7 @@ W1 的滑块是“脚本对物体施力”的基础实验；W2 必须让**夹爪
 
 ## 2. 实验环境、模型参数与时间约定
 
-最终公开的正式 suite 于 **2026-12-25 09:13:59 +08** 生成汇总，`09:14:18 +08` 将同一次运行的证据发布到仓库目录；准确时间与逐文件 SHA-256 见 [`validation_log.txt`](../data/w02/validation_log.txt) 和 [`publication_manifest.json`](../data/w02/publication_manifest.json)。平台记录为 Windows 11 (`Windows-11-10.0.26300-SP0`)，Python **3.12.13**、MuJoCo **4.2.0**；MJCF 的 SHA-256 是 `41ae9d611a170afc2d4a396eeddf032c07eae7cb277296225ca11ef60f4a1cd1`，对应[模型源](../../assets/mjcf/pinch_lift_v0.xml)。步长 `0.002 s`、世界重力 `−9.81 m/s²`；桌面顶面 `z=0.04 m`；目标盒子质量 `0.08 kg`、半尺寸 `(0.018,0.020,0.020) m`，初始中心 `z=0.06 m`。滑动摩擦参数：盒 `1.2`、两指 pad `1.5`、桌面 `0.8`（仅为仿真参数，不是实物测量）。原始元数据在 [`w2_suite.json`](../data/w02/w2_suite.json)。
+正式 suite 于 **2026-12-25 09:13:59 +08** 生成汇总，`09:14:18 +08` 将同一次运行的证据复制到**本地仓库**的发布目录；准确时间与逐文件 SHA-256 见 [`validation_log.txt`](../data/w02/validation_log.txt) 和 [`publication_manifest.json`](../data/w02/publication_manifest.json)。平台记录为 Windows 11 (`Windows-11-10.0.26300-SP0`)，Python **3.12.13**、MuJoCo **4.2.0**；MJCF 的 SHA-256 是 `41ae9d611a170afc2d4a396eeddf032c07eae7cb277296225ca11ef60f4a1cd1`，对应[模型源](../../assets/mjcf/pinch_lift_v0.xml)。步长 `0.002 s`、世界重力 `−9.81 m/s²`；桌面顶面 `z=0.04 m`；目标盒子质量 `0.08 kg`、半尺寸 `(0.018,0.020,0.020) m`，初始中心 `z=0.06 m`。滑动摩擦参数：盒 `1.2`、两指 pad `1.5`、桌面 `0.8`（仅为仿真参数，不是实物测量）。原始元数据在 [`w2_suite.json`](../data/w02/w2_suite.json)。
 
 夹爪有水平接近 `approach_x`、竖直抬升 `lift_z`、左右相向闭合 `left_close/right_close` 四个 slide joint，由对应的 MuJoCo `<position>` 执行器驱动。物体有独立 `<freejoint>`。`reset` 只在新局开始时设置初态；局内控制代码不对物体写 `qpos/qvel`、不向物体施加上抬外力，也没有把物体挂成夹爪子 body。力与摩擦经 MuJoCo 接触求解传递，故抓取失败在动力学上仍有可能。
 
@@ -80,7 +80,7 @@ uv sync --locked --extra dev --python 3.12
 .\.venv\Scripts\python.exe -m ruff check src scripts tests
 ```
 
-`artifacts/w02/` 是 Git 忽略的本地完整输出；仓库中的 [`reports/data/w02/`](../data/w02/) 为核对后公开的 CSV/JSON 副本，[图像](../figures/w02/)及[视频](../../media/w02/)保留实际渲染证据。视频依赖可用的 OpenGL/编码后端；无图形后端可用 `--skip-video` 复现数值 suite，但不能因此声称复现了视频。当前全仓库检查 **20 passed**（W1 9 + W2 11），Ruff 显示 `All checks passed!`；干净检出复跑与 GitHub 上传状态在最终发布核验后补记到[第 6 天实做日志](../../docs/w02_daily_plan_and_log.md)。
+`artifacts/w02/` 是 Git 忽略的本地完整输出；仓库中的 [`reports/data/w02/`](../data/w02/) 为核对后的 CSV/JSON 副本，[图像](../figures/w02/)及[视频](../../media/w02/)保留实际渲染证据。视频依赖可用的 OpenGL/编码后端；无图形后端可用 `--skip-video` 复现数值 suite，但不能因此声称复现了视频。全仓库检查 **20 passed**（W1 9 + W2 11），Ruff 显示 `All checks passed!`。首次独立检出虽然 22 份 CSV 逐字节一致，但 Windows 换行转换使 MJCF 原始哈希不符；在 [`.gitattributes`](../../.gitattributes) 固定 LF 后，第二次独立检出的模型哈希、21 条 episode 汇总及预声明矩阵均一致，**22 CSV + 4 PNG + 1 MP4 共 27 个再生成文件逐字节一致**。这验证的是同一台 Windows 主机上的锁定依赖复跑，不能推出跨平台逐字节一致；详细时间、修复和命令见[第 6 天实做日志](../../docs/w02_daily_plan_and_log.md)。GitHub 远端推送和 Issue 状态须另行核对。
 
 ## 6. 解释、限制与下一周问题
 

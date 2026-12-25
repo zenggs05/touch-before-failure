@@ -1,6 +1,6 @@
 # W2 分日计划与实做日志：PinchLift-v0
 
-> **计划周次：** 2027-01-04（周一）—2027-01-10（周日）。**当前日期：** 2026-12-25，用户要求从现在开始提前执行。下文“第 N 天”是原计划的任务分组，**不是声称已经经历了 2027 年的某一天**。每条完成记录应另写真实操作日期/时间、命令、参数、证据和结果；没有运行证据的项保持待执行。
+> **计划周次：** 2027-01-04（周一）—2027-01-10（周日）。**本记录实际执行日：** 2026-12-25，用户要求从现在开始提前执行。下文“第 N 天”是原计划的任务分组，**不是声称已经经历了 2027 年的某一天**。每条完成记录应另写真实操作日期/时间、命令、参数、证据和结果；没有运行证据的项保持待执行。
 
 ## 记录规则
 
@@ -80,7 +80,7 @@
 1. `reset(object_xy)` 先调用 `mj_resetData`，只在**episode 初始边界**设夹爪关节、物体自由关节初始位置/单位四元数及控制目标，清零速度后 `mj_forward`；同时清空阶段事件、历史双侧接触与已抬升标志。输入超出 `x±0.03 m/y±0.025 m` 或非有限数会被拒绝。重复同一初态的测试逐行比较轨迹与汇总，检验 reset 未遗留上一局状态。
 2. 成功判据不仅看物体中心高度：根据旋转矩阵与盒半尺寸算**旋转后最低点**，再减桌面顶面得到净空；保持阶段每一步都要有双侧接触且净空不低于 `0.035 m`，末状态还须物体居中、无桌面接触。对非预期机构碰桌/掌面碰物体优先报 `COLLISION_FAILURE`；接近/闭合超时或全局步数用尽报 `GRASP_TIMEOUT`；抬升未达阈值或保持期间失去条件报 `OBJECT_DROPPED`。这些标签是本项目操作定义，不是 MuJoCo 自动提供的“真值”。
 3. 开发中用**受控故障注入**检查分支：禁用闭合目标触发 `GRASP_TIMEOUT`，禁用抬升目标触发 `OBJECT_DROPPED`，降低掌部安装高度导致 MuJoCo 检出非预期接触并触发 `COLLISION_FAILURE`；正常模型触发 `SUCCESS`。定向测试报告为 **10 passed，Ruff passed**（待第 6 天最终复跑）。这些分支测试验证分类器能区分条件，不能冒充自然扰动的随机失败率。
-4. **仍待核对：** 四 Outcome 的正式轨迹、终止时刻与报告应以保存后的 JSON/CSV 为最终准据；若自然扰动失败，必须与上述人工故障注入分开记。
+4. **当时待核对、随后于第 5 天完成：** 四 Outcome 的正式轨迹、终止时刻与报告以保存后的 JSON/CSV 为最终准据；自然扰动失败与上述人工故障注入分开记录。
 
 ## 第 5 天｜原计划 2027-01-08，周五：固定 10 次与扰动测试
 
@@ -132,7 +132,10 @@
 2. MuJoCo Renderer 按正常固定初态的**真实仿真状态**渲染 46 帧、`640×480`，帧对应仿真 `0.002—0.902 s`；以 `50 fps` 编成[仿真 MP4](../media/w02/pinch_lift_baseline.mp4)，约 `0.92 s` 播放长度。终止在 `0.906 s`，所以视频最后采样帧不是终止帧。脚本在渲染重放时逐行比对 [fixed_01.csv](../reports/data/w02/fixed_01.csv) 与原始基线，确认完全相同；这不是人工动画或实拍机器人。
 3. **媒体核验的小插曲：** 首次用 `list(imageio reader)` 无界读取视频帧时，由于 reader 元数据给出 `nframes=inf`，检查脚本触发 `MemoryError`；原始 traceback 未另存。改为有界解码并调用 `count_frames()`，实测为 46 帧，首末帧都可解码。这是验证工具的用法错误，**不是**模型抓取失败或视频伪造。
 4. 完成[W2 实验报告](../reports/weekly/week_02.md)、[技术报告](../reports/weekly/week_02_technical_report.md)、[学习报告](../reports/weekly/week_02_learning_report.md)及[概念查证笔记](w02_concept_research.md)；写作按模型与正式数据逐项交叉核对，不从图像主观估算指标。学习报告的“我”是**助手操作记录稿**，用户本人尚需复跑与改写，不能由提交动作证明已亲自掌握。
-5. 独立核对正式 MP4 的 H.264 元数据：`640×480`、`50 fps`、`46` 实际帧、`0.92 s`；执行全仓库 `pytest -q` 得 **20 passed**（W1 九项 + W2 十一项），`ruff check src scripts tests` 显示 **All checks passed**。发布前还需从干净检出重跑并确认公开副本哈希、`git diff --check` 与 GitHub 远端状态；这些尚未完成时不勾选对应验收项。
+5. 独立核对正式 MP4 的 H.264 元数据：`640×480`、`50 fps`、`46` 实际帧、`0.92 s`；执行全仓库 `pytest -q` 得 **20 passed**（W1 九项 + W2 十一项），`ruff check src scripts tests` 显示 **All checks passed**。[原始验证日志](../reports/data/w02/validation_log.txt)记录了 `09:13—09:14 +08` 的正式运行和本机检查。
+6. **首次干净检出暴露的可复现性问题（实际 2026-12-25 约 09:26 +08）：** 从提交 `5b497ff` 独立检出后运行 W2 suite，22 份 CSV 与已发布的本地证据逐字节一致，但 `assets/mjcf/pinch_lift_v0.xml` 的原始 SHA-256 变为 `b49ea683e59b3f6cd7c30a814ac6bd9db36df87638f5ba61a53eaf9bbf385e81`，不同于正式运行记录的 `41ae9d611a170afc2d4a396eeddf032c07eae7cb277296225ca11ef60f4a1cd1`。原因是 Windows 检出时的换行转换改变了 XML **文件字节**；不能因为数值 CSV 相同就掩盖模型哈希不符。此处是版本控制/证据链问题，不是夹爪动力学失败。
+7. **修复与第二次独立复跑（实际 2026-12-25 约 09:28 +08）：** 在 [`.gitattributes`](../.gitattributes) 为 `assets/mjcf/*.xml` 固定 `text eol=lf`，形成提交 `427a437`；再从该提交独立检出，执行 `uv sync --locked --extra dev --python 3.12`、`python scripts/run_w2_suite.py --output-dir artifacts/w02_clean_replay`、`python -m pytest -q` 和 `python -m ruff check src scripts tests`（`python` 为该检出 `.venv/Scripts/python.exe`）。模型原始哈希恢复为正式值，21 条 episode 的汇总与预声明矩阵一致；**22 份 CSV、4 张 PNG、1 个 MP4 共 27 个再生成文件与正式公开副本逐字节一致**。全仓库仍为 **20 passed**、Ruff **All checks passed**。这是**同一台 Windows 主机上的独立检出与锁定依赖复现**，不是跨机器或跨平台复现。再次复查 `uv sync --locked` 的输出为 `Resolved 29 packages`、`Checked 27 packages`。
+8. 发布清单中 29 个文件、34 个公开路径的文件大小与 SHA-256 已核对，Markdown 相对链接及常见凭据模式已检查，`git diff --check` 无输出；这些检查不保证绝对没有敏感信息。GitHub 推送和远端 Issue 更新应在实际成功后另行核对，不能仅以本地提交替代远端状态。
 
 ## 第 7 天｜原计划 2027-01-10，周日：缓冲与本人复核（不预填）
 
