@@ -1,0 +1,96 @@
+W3 formal evidence validation log (assistant operation record)
+Local timezone: Asia/Shanghai; actual execution date: 2026-12-25.
+Original W3 plan: 2027-01-11 through 2027-01-17. Days 1-6 in the reports
+are planned work-package names, not six elapsed calendar days. Day 7 owner
+review has not occurred.
+
+Pre-registration and run identity
+---------------------------------
+- Pre-registration: docs/w03_preregistration.md, written at 13:54 +08;
+  committed as 14f2759 before the formal run.
+- Implementation and pilot: commit 2b52341. The exploratory pilot ran at
+  14:26:02 +08 with 5/5 completed and its worktree marked dirty. Its five
+  episodes are NOT included in the formal denominator. Details and genuine
+  review findings are in reports/data/w03_pilot/validation_log.txt.
+- Before formal collection, git_dirty() was moved ahead of output-directory
+  creation so generated untracked files would not falsely mark the pre-run
+  worktree dirty. This fix was committed as c47ce4f. It was a code-review
+  repair, not a formal simulation exception.
+- Formal run command: .\.venv\Scripts\python.exe scripts/run_w3_suite.py
+  --mode formal --output-dir reports/data/w03
+- Formal run: 2026-12-25 14:34:27 to 14:34:30 +08; HEAD
+  c47ce4fbb88b623fe7019e12229ecac97f0dfbda; pre-run worktree clean.
+  reports/data/w03/formal_console.txt is the recorded 40-line stdout; it
+  lists all 39 case IDs and the final 39/39 completion line. No traceback or
+  formal runtime exception was observed. w3_suite.json reports 0 error cases.
+- Formal fixed matrix: 13 positions x 3 pad friction settings (1.5, 0.6,
+  0.2), one episode per cell; seed 20261225 for four shared random positions.
+  The suite stores raw RNG draws and applied rounded coordinates. Observed
+  effective pad-object sliding friction was checked per completed case.
+- Results: 39/39 completed; 12 SUCCESS, 27 OBJECT_DROPPED; 13 main proxy
+  events, all in the 1.5-friction row (12 successes and one dropped case).
+  The 0.6 and 0.2 rows each have 13 dropped cases but no main proxy event.
+  There are 26,796 full-step rows and 26,226 pad-object point rows.
+
+Post-run implementation gap and separate derivation
+---------------------------------------------------
+- The original full-step CSV schema omitted the preregistered per-side
+  median tangent-speed field. It was not silently inserted into the 39 raw
+  CSVs. At 14:46:42 +08 the saved point rows were used to derive a separate
+  26,796-row/39-case descriptive table,
+  derived_side_speed_median.csv. Its provenance JSON records the method and
+  SHA-256 of all inputs, script and output; it explicitly says this was not
+  a new simulation and did not change labels or thresholds.
+- The immutable run-time sha256_manifest.json lists 119 original files:
+  39 case CSVs, 39 point CSVs, 39 metadata JSONs, sensitivity_events.csv and
+  w3_suite.json. The median table, provenance, console and this log are
+  supplemental artifacts, not retroactively added to the original manifest.
+
+Independent same-machine replay and exact checks
+------------------------------------------------
+- First replay setup attempt used the intended clone path as a working
+  directory before the clone existed. The shell rejected that workdir. This
+  was command orchestration, not a MuJoCo run or a discarded trial. The
+  sequence was corrected to create the clone first, then enter it.
+- A local clean clone at artifacts/w03_clean_checkout has HEAD c47ce4f and
+  replayed the complete formal matrix into its own empty artifacts/replay/
+  directory at 14:56:16 to 14:56:19 +08. Replay suite: 39/39 completed,
+  0 errors, 12 SUCCESS / 27 OBJECT_DROPPED and 13 main events. Its recorded
+  Python/NumPy/MuJoCo versions match the formal suite: 3.12.13/2.5.5/4.2.0.
+- A post-run SHA-256 comparison of the formal and replay case CSVs (39),
+  point CSVs (39) and sensitivity_events.csv (1) gave 79/79 byte-identical
+  files. Stored position samples, nine sensitivity summaries and visibility
+  summary also compare equal. This supports same-machine reproducibility;
+  it is not a cross-platform or physical-hardware reproducibility claim.
+- Windows Git checkout LF/CRLF conversion changed raw byte hashes of four
+  source/document files between the main checkout and the clone. Each suite's
+  source hashes match files within its own checkout; do not claim byte-exact
+  cross-checkout source hashes. scripts/validate_w3_evidence.py accepts only
+  LF/CRLF-equivalent source when auditing across checkouts. Original data
+  manifest checks remain strictly byte-exact. W3 evidence directories use
+  Git -text attributes to preserve published CSV/JSON/TXT bytes on checkout.
+
+Validation executed after collection
+------------------------------------
+- .\.venv\Scripts\python.exe scripts/validate_w3_evidence.py
+  => passed: 39 cases, 26,796 step rows, 26,226 point rows, 13 main events,
+     119 original manifest files, 26,796 derived median rows. It checks
+     original SHA-256, planned grid, RNG draws, per-case steps/points/labels,
+     nine sensitivity settings, derived provenance and formal console lines.
+- .\.venv\Scripts\python.exe scripts/validate_w3_evidence.py
+  --input-dir artifacts/w03_clean_checkout/artifacts/replay
+  => passed: 39 cases, identical counts, 119 replay manifest files; no
+     supplemental median derivation is required in the independent replay.
+- .\.venv\Scripts\python.exe -m pytest -q => 27 passed.
+- .\.venv\Scripts\python.exe -m ruff check src scripts tests
+  => All checks passed.
+- Reports/figures and public Git index/remote were checked separately; any
+  eventual GitHub publication and Issue state must be confirmed after push.
+
+Interpretation limits
+---------------------
+SLIP_PROXY is a rigid-contact relative-tangent-speed operational label, not
+ground-truth local tactile slip and not a pre-drop warning score. In all 13
+main-event cases the first bilateral force-gate loss preceded retrospective
+event onset, and causal confirmation was later still. W4 control comparison,
+W5 learned detection and owner Day-7 review are not W3 completed results.

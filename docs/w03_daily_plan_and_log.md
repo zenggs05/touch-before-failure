@@ -18,11 +18,14 @@
 4. 定义 pilot 与正式矩阵分开；不能将调试局混入正式 39 局，也不能挑选有利初态或视频。
 5. 写出接触力坐标系、单位、物理步后采样、数据字段和标签泄漏边界，作为后续代码测试依据。
 
-**已记录的实做（实际 2026-12-25，原计划日期未到）：**
+**实做记录｜实际 2026-12-25（不是 2027-01-11）：**
 
-- 查阅并整理 [W3 概念研究](w03_concept_research.md)，其中分别记录 MuJoCo `mjContact`、`mj_contactForce`、`mj_jac`、慢滑/摩擦混合，以及软指垫初始滑移与本项目刚性代理的区别。该笔记是资料查证和设计理解的**助手记录**，不证明项目所有者已亲自阅读。
-- 于 **2026-12-25 13:54 +08** 写入[预声明](w03_preregistration.md)：三档指垫滑动摩擦 `1.5/0.6/0.2` × 十三个位置（九个列明位置、四个一次性 seeded 位置），共 39 个正式 episode；主候选切向速度门限 `0.10 m/s`，连续 10 个 `0.002 s` 物理步才形成事件；敏感性网格 `0.05/0.10/0.20 m/s` × `5/10/20` 步。此处是**事先写下的规则**，不是已有事件计数。
-- **尚待实做/核验：** 正式套件的任何成功数、事件数和错例不得由此预填；后续应记录预声明所对应的 Git 版本与首次正式运行时间，防止“预注册”变成事后叙述。
+1. 对照 [W2 逐局证据](../reports/data/w02/w2_suite.json) 与[W2 实验报告](../reports/weekly/week_02.md)，确认其常规 CSV 名义间隔为 `0.020 s`，接触主要是左右 flag；它适合核对四阶段和最终结局，却不能重建 2 ms 接触力、同点相对切速或短暂断接触。我没有把 W2 的掉落结果直接改名为“滑移真值”。
+2. 查阅 MuJoCo 官方接触与 Jacobian 文档及相关原论文，在[概念研究](w03_concept_research.md)记下：`mj_contactForce` 是接触局部坐标系输出，`mj_jac` 可求世界点速度；几何接触、有效支撑、切向运动、初始微滑与最终掉落不可互换。这是**助手的资料与代码理解记录**，不证明项目所有者本人已经读完。
+3. **13:54 +08** 写入[预声明](w03_preregistration.md)，单独形成 Git 提交 `14f2759`：`13` 位置 × 指垫滑动摩擦 `1.5/0.6/0.2`＝`39` 个正式 episode；`default_rng(20261225)` 一次生成四组随机初态；主规则每侧法向力 `≥0.05 N`、两侧聚合切速最大值 `≥0.10 m/s` 连续 `10` 个 `0.002 s` 步；敏感性 `0.05/0.10/0.20 m/s × 5/10/20` 步。固定失败也保留、pilot 单列、不在看结果后改阈值。
+4. **时间顺序核对：** 后来的[正式套件](../reports/data/w03/w3_suite.json)明确记录 `preregistration_commit=14f2759`，实际开始是 **14:34:27 +08**，晚于预声明。第 1 天工作包只完成**设计**，这里不把 14:34 后观察到的 `12/27` 结局写作预声明时已经知道。
+
+**本组认识/局限：** 最初容易把“掉落”当滑移标签；现在把任务结局、接触失联和连续切速代理分开。预声明不等于物理真值，固定矩阵也不是总体成功率抽样。
 
 ## 第 2 天｜原计划 2027-01-12，周二：逐接触点的信号与有效摩擦
 
@@ -34,11 +37,20 @@
 4. 构造只改物体摩擦与改指垫摩擦的对照，检查 W2 模型 `pad priority=1` 是否导致有效 pair 摩擦未变；若未变，记录配置问题并修正正式条件，绝不报告成“低摩擦已测试”。
 5. 对无接触、接触存在但无有效受力、多个接触点和非有限数编写边界测试；保存最小 pilot 命令和数据。
 
-**已记录的探索性诊断（实际 2026-12-25，非正式 39 局）：**
+**实做记录｜实际 2026-12-25（不是 2027-01-12）：**
 
-- 在现有 W2 MJCF 上以 Python/MuJoCo 4.2.0 探查接触 API：`contact.frame` 由 9 个数构成，可重塑为 `3×3`；`mj_contactForce(model, data, index, np.zeros(6))` 可以在本机绑定中运行。此为接口探查，**尚未替代正式逐步 CSV/测试证据**。
-- 单独改变摩擦参数后读取实际左指—物 `contact.friction[0]`：`(object μ, pad μ)=(1.2,1.5)` 得 `1.5`；只将物体改为 `0.1`、指垫仍 `1.5`，结果仍 `1.5`；将指垫改为 `0.1`、物体为 `1.2`，结果为 `0.1`。这支持 W2 XML 中指垫 `priority=1` 的混合规则会掩盖“只改物体摩擦”的想法。上述数值来自**临时控制台探查**，未作为正式 W3 数据发表；应在正式脚本/测试中重新生成、存档并核验三档有效值。
-- **尚待实做/核验：** 保存每个正式条件的实际有效 pair 摩擦、力的方向/坐标说明、逐点/逐侧单元测试结果；当前不能称“接触信号管线已完成”。
+1. 在 W2 MJCF 上先做**临时 API 探针**：本机 MuJoCo `4.2.0` 的 `contact.frame` 可按 `3×3` 读，`mj_contactForce(..., np.zeros(6))` 可用；但仅确认接口，不把临时控制台输出当正式数据。
+2. 以[W3 接触模块](../src/touch_before_failure/w3_contact.py)筛选具名左/右指垫—目标物体点，记录世界坐标的接触点和完整 frame、五个有效摩擦分量、局部三维力/三维力矩、`efc_address`；逐侧按正法向有效点聚合，另记物—桌 flag。预正式代码审查发现初稿漏了两个切向 frame 轴、四项摩擦分量和三项力矩，已**补齐字段**，不是运行异常；核对见[点级 CSV](../reports/data/w03_pilot/points/pilot_center_nominal.csv)与[测试](../tests/test_w3_contact.py)。有几何点但 `efc_address<0` 或法向力不足不能算有效支撑。
+3. **14:26:02 +08** 运行 5 局独立 pilot，命令：
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/run_w3_suite.py --mode pilot --output-dir reports/data/w03_pilot
+   ```
+
+   [pilot 汇总](../reports/data/w03_pilot/w3_suite.json)及[控制台/验证记录](../reports/data/w03_pilot/validation_log.txt)显示 `5/5 completed`、无运行异常：`pilot_center_nominal` 为 `SUCCESS+1` 代理事件；`pilot_known_offset` 为 `OBJECT_DROPPED+1`；`pilot_center_low_pad_mu` 为 `OBJECT_DROPPED+0`；`pilot_no_close` 为 `GRASP_TIMEOUT+0`；`pilot_object_mu_only` 为 `SUCCESS+1`。这些都是**诊断局，不混入正式 39 局**。禁闭合的[轨迹](../reports/data/w03_pilot/cases/pilot_no_close.csv)无指—物点行，不能填零当稳定。
+4. **STAR｜摩擦配置疑点：** S：直觉上只把物体摩擦调小似乎就能制造低摩擦夹持；T：确认**实际 pair** 的摩擦真的降低；A：pilot 读取 `contact.friction[0]`，只改物体到 `0.2` 而指垫 `1.5` 时仍为 `1.5`，改两侧指垫到 `0.2` 才变为 `0.2`；R：正式条件更改**指垫**而非只改物体，正式元数据逐局核对有效值 `1.5/0.6/0.2`。预声明未因 pilot 结局改动；该现象与指垫 `priority=1` 相符。
+
+**本组认识/局限：** 局部接触力不能当执行器力；一个 `ncon>0` 也不证明左右都能支撑。pilot 运行时 W3 代码尚未提交，汇总的 `git_worktree_dirty_at_run=true`，因此不能把 pilot 冒充干净提交的正式复跑。
 
 ## 第 3 天｜原计划 2027-01-13，周三：同点相对切向运动
 
@@ -49,9 +61,14 @@
 3. 用静止/共同运动、纯法向接近、已知切向相对运动测试符号、单位和投影；多点接触按预声明的法向力加权平均聚合，不能跨帧按 `contact_index` 硬配对。
 4. 在真实 MuJoCo pilot 逐步取样，不靠 W2 每 10 步的稀疏记录补造漏掉的接触变化。
 
-**已记录的接口探查（实际 2026-12-25，非正式 39 局）：**
+**实做记录｜实际 2026-12-25（不是 2027-01-13）：**
 
-- 在 W2 场景前进数步后执行 `mujoco.mj_jac(model, data, jacp, None, contact.pos, body_id)` 成功，`jacp` 形状为 `3×nv`（当前模型 `nv=10`）。这只验证**Python 调用形状和可用性**，尚不证明相对速度公式、符号、数值对照或标签正确；本工作包的正式边界测试和逐步输出仍待完成。
+1. 临时接口探针确认 `mujoco.mj_jac(model,data,jacp,None,contact.pos,body_id)` 可运行，当前模型 `jacp` 形状 `3×nv`、`nv=10`；这本身不证明速度计算正确。
+2. [正式实现](../src/touch_before_failure/w3_contact.py)在每个物理步执行 `mj_step→mj_forward→读取 contact`，同一世界接触点 `p` 求 `v_object(p)` 和 `v_pad(p)`，相减后用接触法向 `n` 算 `v_t=v_rel−(v_rel·n)n`，逐点写世界速度分量、法向速度、切向速度分量与范数；同侧用正法向力作权重，存聚合切速。`mj_forward` 不推进仿真时间，`contact_index_this_step` 不跨时刻当同一点 ID。
+3. 代码审查/测试时，在**真实双侧接触构型**保持 `qpos`，给 identity 姿态自由物体已知世界平移和角速度，逐点比对 `mj_jac@qvel` 与解析式 `v+ω×r`、法向/切向投影；清零全部 `qvel` 后切速约零。此解析测试是在正式数据采集**之后补充的审计测试**，没有影响已冻结的 39 局或主标签；源码见[`test_known_free_body_twist_matches_same_point_jacobian_and_contact_projection`](../tests/test_w3_contact.py)。
+4. 有接触时原始逐点记录在[正式点级目录](../reports/data/w03/points/)；无点时 CSV 的速度字段留空，不用 `0 m/s` 编造“稳定”。本组没有观察到 `mj_jac` 的运行异常；若真实触觉设备没有 `qvel`，不能照搬此仿真 oracle。
+
+**本组认识/局限：** 我能解释“同一世界点”避免了用物体质心速度直接代替接触点速度，但接触点每步可能变，刚性接触的相对切速仍不是软指垫局部微滑真值。
 
 ## 第 4 天｜原计划 2027-01-14，周四：代理标签、连续窗与敏感性
 
@@ -62,7 +79,13 @@
 3. 人工小序列测试恰好 9/10/11 步、断裂重置、力门限、阶段边界、多个事件，以及 episode 结束时不足窗口；人工序列仅测逻辑，不计入物理实验分母。
 4. 在正式结果上保留主标签及 9 组**预声明**阈值/窗口敏感性，不事后挑选恰好最能区分成败的一组。
 
-**截至本记录的实做状态：** 主规则、无接触处理和敏感性网格已于实际 **2026-12-25 13:54 +08** 写入[预声明](w03_preregistration.md)；**标签实现、测试与正式事件数尚待运行证据**。MuJoCo 软约束可能有慢滑，不能把任意非零切速自动当真实滑移。
+**实做记录｜实际 2026-12-25（不是 2027-01-14）：**
+
+1. 13:54 的[预声明](w03_preregistration.md)先固定主规则和 9 组网格。然后实现在线连续窗：非 LIFT/HOLD、任一侧力不足、速度低于阈值都断开窗口；在线 1—9 步叫 `PENDING_CANDIDATE`，第 10 步才输出 `SLIP_PROXY=1`。完整 episode 离线审计后，未确认短段才叫 `TRANSIENT`；已确认段可回填第一步 onset，但 `causal_confirmation_time_s` 仍是第 10 步。初态 `command_phase=INITIAL`，一律不可评价。
+2. **STAR｜语义与采样 bug（代码审查发现，非 traceback）：** S：初版在线前缀叫 `TRANSIENT`，会给尚未结束的段事先下结论；低频函数还把非固定网格的末行插入，可能虚增事件可见性；力门限失效与几何双侧失联也混写。T：保证因果标签与固定观测格点的口径；A：改在线状态为 `PENDING_CANDIDATE`，离线短段才叫 `TRANSIENT`，删除额外末行，拆成 `bilateral_force_validity_loss_event` 与 `bilateral_geometric_contact_loss_event` 并保存全部时刻；R：人工 9/10 步、缺接触、阶段切换和下采样边界测试通过。修复在 pilot 前完成，见[pilot 验证日志](../reports/data/w03_pilot/validation_log.txt)。
+3. pilot 的中心成功、偏置掉落均出现主事件；低摩擦掉落没有主事件。这只检查逻辑与反例，不根据 pilot 改阈值。正式数据生成后，九组重标结果写入[敏感性逐事件 CSV](../reports/data/w03/sensitivity_events.csv)和[正式汇总](../reports/data/w03/w3_suite.json)：主 `0.10 m/s × 10 步` 为 `13` 事件/`13` 局、`183` 个候选段中 `170` 个不足窗；最宽松 `0.05×5` 为 `18` 事件/`16` 局，`0.20×10` 与 `0.10×20` 均为 `0`。九组全列在[实验报告](../reports/weekly/week_03.md)，未把结果较好的一组事后替换主规则。
+
+**本组认识/局限：** 我把离线回填 onset 与在线确认分开；`0.468 s` 的中心案例须到 `0.486 s` 才确认。任何只靠第一个候选步声称“提前 18 ms 报警”的说法都是未来信息泄漏。人为阈值敏感，不能将代理事件直接命名为真实滑移。
 
 ## 第 5 天｜原计划 2027-01-15，周五：39 局正式矩阵与 episode 数据管线
 
@@ -74,7 +97,21 @@
 4. 独立重放代表性成功、失败、带标签和无标签案例；检查相同条件结果一致，但不把重复重放算进正式分母。
 5. 明确 W5 使用时按 episode 分组、防止相邻帧跨集合；由当前切速定义的标签不可又以同一切速作为所谓“提前预测”输入。
 
-**截至本记录的实做状态：** 39 局设计、种子和抽样顺序已预声明；**实际抽样值、正式运行时间、成功/失败/事件数、复跑结果均尚待套件真实输出**，不可由计划推断。
+**实做记录｜实际 2026-12-25（不是 2027-01-15）：**
+
+1. 正式前已完成[实施与 pilot](../src/touch_before_failure/w3_contact.py)，Git 提交 `2b52341`。随后发现一个**运行元数据采集顺序**问题：若输出目录创建后才调用 `git status`，脚本新生成的未跟踪文件会把“运行开始前是否干净”误报为脏。把 `git_dirty()` 移到输出目录创建**之前**，单独提交 `c47ce4f`；这是审查修复，不是实验中断或物理求解错误。
+2. 用 `numpy.default_rng(20261225)` 一次生成四个位置，每个先 `uniform(-0.020,0.020)` 得 x，再 `uniform(-0.010,0.010)` 得 y，`np.round(...,6)` 后施加；三个摩擦档共享。实际施加值为 `seeded_01=(0.009666,0.009997)`、`02=(0.013254,0.001975)`、`03=(−0.016080,0.008762)`、`04=(0.012887,−0.004651) m`，原始未舍入值及固定九位置见[正式 JSON 的 `position_samples`](../reports/data/w03/w3_suite.json)。没有每档重新抽样或只保留 seed。
+3. **14:34:27—14:34:30 +08**，从提交 `c47ce4fbb88b623fe7019e12229ecac97f0dfbda` 运行正式命令（输出目录此前为空）：
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/run_w3_suite.py --mode formal --output-dir reports/data/w03
+   ```
+
+   [正式控制台日志](../reports/data/w03/formal_console.txt)逐个列出 `01/39` 至 `39/39`；[正式汇总](../reports/data/w03/w3_suite.json)记录 `run_status=complete`、`completed=39/39`、`error_case_count=0`、运行前 `git_worktree_dirty_at_run=false`。平台 Windows 11，Python `3.12.13`、NumPy `2.5.5`、MuJoCo `4.2.0`；MJCF 和源码 SHA-256 在 JSON 的 `source_sha256`，逐文件哈希在[清单](../reports/data/w03/sha256_manifest.json)。无正式运行 traceback，不能虚构报错。
+4. 正式结果：`12 SUCCESS`、`27 OBJECT_DROPPED`；`μ=1.5` 的 13 局全有主代理事件（12 成功、1 失败），`μ=0.6/0.2` 的 26 局全掉落但零主事件。总计 `26,796` 个逐步行（含初态）、`26,226` 个逐点行，文件为[39 份逐步 CSV](../reports/data/w03/cases/)、[39 份逐点 CSV](../reports/data/w03/points/)和[逐局 JSON](../reports/data/w03/metadata/)。这不是 39 次随机独立总体成功率测量，故不做泛化概率表述。
+5. 用同一局原始数据复核：中心 `μ=1.5` 的事件 onset `0.468 s`、第十步确认 `0.486 s`，但 `0.460 s` 已首次双侧力门限失效；失败偏置 `μ=1.5,(+25,+15) mm` 的首次失效 `0.476 s`、事件 onset `0.480 s`、确认 `0.498 s`、再失联 `0.520 s`、回桌 `0.668 s`、最大净空 `0.034495 m<0.035 m`。由[两条 CSV](../reports/data/w03/cases/)和元数据可追踪；这些不是首次失联前预警。
+
+**本组结束时的复跑边界：** pilot 与正式在同机产生的相同条件行为可对照，但 pilot 工作树为脏、正式为干净且统计分母不同；它们本身不是独立干净检出的逐字节复跑。独立克隆复跑后来确实完成，时间、失败的命令编排与字节比对另记在第 6 天工作包；仍不能据此推断跨机器/跨平台一致。W5 的 episode 分组、防同帧特权速度标签泄漏是后续约束，不是本周模型训练成果。
 
 ## 第 6 天｜原计划 2027-01-16，周六：可视化、错误复盘、报告与发布核验
 
@@ -86,7 +123,32 @@
 4. 写 W3 实验、技术、第一人称**助手操作记录稿**三份报告；用 STAR 记录真实报错、定位、修复和复跑，不虚构用户本人经历。若未发生报错，不编造报错故事。
 5. 核对报告中的数字与 CSV/JSON、图像、模型/代码哈希；运行 pytest/Ruff、同机独立检出复跑和相对链接/发布文件哈希检查；检查拟公开文件不含个人凭据，再推送 GitHub，核对远端 SHA 和 Issue 状态。
 
-**截至本记录的实做状态：** 仅完成前述概念查证、预声明和探索性 API/摩擦诊断；**正式图、报告、全仓库测试、干净检出复跑、GitHub 上传和 Issue 更新均须有实际证据后才在此补记**。此前 W2 的 20 项测试通过不能自动算成 W3 新实现通过。
+**实做记录｜实际 2026-12-25（不是 2027-01-16）：**
+
+1. 从**正式**逐步 CSV 选三条可复核轨迹绘图：[中心成功且有事件](../reports/figures/w03/event_trace.png)、[中心低摩擦掉落但无事件](../reports/figures/w03/no_confirmed_event_trace.png)、[已知偏置掉落且有事件](../reports/figures/w03/task_failure_trace.png)；另有[39 格条件矩阵](../reports/figures/w03/condition_matrix.png)和[九组敏感性图](../reports/figures/w03/threshold_sensitivity.png)。[绘图清单](../reports/figures/w03/plot_manifest.json)保存所用 `case_id`、CSV 和图名；图只是展示，不取代原始力/速度/阶段记录。
+2. 从完整 `2 ms` 步后轨迹每 `5/10` 步固定取样，得名义 `10/20 ms` 观察，不改积分步长、不额外插入终止行。主事件 `13/13` 在两种低频网格中至少有一个点落入事件窗；但主规则的 `170` 个短候选段，在 `10 ms` 下漏 `98` 个、`20 ms` 下漏 `129` 个。中心成功局参考 onset `0.468 s`，低频首次见到分别 `0.470/0.480 s`。数字见[正式 `visibility_summary` 与逐局 `sampling_visibility`](../reports/data/w03/w3_suite.json)。单个 20 ms 点**不能**证明参考轨迹的 10 步连续性。
+3. 回看结局反例：`μ=1.5` 的成功局可出现事件，`μ=0.6/0.2` 的失败局可无事件；后者并非切速一直低——中心 `μ=0.6` 有定义的聚合切速峰值约 `1.005 m/s`，但双侧受力断续、主候选段不足 10 步。力门限失效与几何失联分别累计 `171/172` 次，这些是可反复发生的**转换事件**，不等于 171/172 次独立失败。详细时间线在[实验报告](../reports/weekly/week_03.md)。
+4. **预声明字段缺口及修复：** 正式逐步 CSV 没有预声明提出的“逐侧中位切速”，不能追改原始 39 局再声称从运行开始就有。**14:46:42 +08** 从保存的逐点 CSV 按 `efc_address≥0 且 f_n>0` 算每步左右中位数，形成[事后派生表](../reports/data/w03/derived_side_speed_median.csv) `26,796` 行／`39` 局，无有效点留空；对原逐步表有效点数/最大切速做逐行核对。[provenance](../reports/data/w03/derived_side_speed_median_provenance.json)记录源/输出/脚本哈希及“非新仿真、未改标签/阈值”。这补齐**描述字段**，不能抹掉原 CSV 的遗漏。
+5. 运行与检查记录：pilot 前聚焦检查为 **26 个 pytest 通过**、Ruff `src/scripts/tests` 通过，见[pilot 验证日志](../reports/data/w03_pilot/validation_log.txt)；正式后追加已知刚体 twist 解析测试，再次执行：
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pytest -q
+   .\.venv\Scripts\python.exe -m ruff check src scripts tests
+   ```
+
+   本机输出为 **27 passed** 与 `All checks passed!`。两项是代码/数据管线检查，不等于实物验证。[实验报告](../reports/weekly/week_03.md)、[技术报告](../reports/weekly/week_03_technical_report.md)、[第一人称助手学习稿](../reports/weekly/week_03_learning_report.md)分别记录结果、实现和认识；学习稿不是项目所有者本人已完成学习的签字。
+
+6. **独立干净克隆复跑（实际仍是 2026-12-25，而非原计划 2027-01-16）：** 首次命令编排把**尚不存在的克隆目录**直接作为工作目录，工具在运行脚本前拒绝；没有生成可比较的仿真数据。该错误是执行命令的工作目录错误，不是 MuJoCo、标签或 39 局中的崩溃；没有保存完整原始 stderr，故此处不杜撰其逐字报错。修正为先在已有目录创建本地克隆 `artifacts/w03_clean_checkout/`，再从该克隆根目录运行其[相同版本正式脚本](../scripts/run_w3_suite.py)：
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/run_w3_suite.py --mode formal --output-dir artifacts/replay
+   ```
+
+   我复核该克隆的 `git rev-parse HEAD` 为 `c47ce4fbb88b623fe7019e12229ecac97f0dfbda`，工作树 `git status --short` 为空；克隆输出 `artifacts/w03_clean_checkout/artifacts/replay/w3_suite.json` 记录 **2026-12-25 14:56:16—14:56:19 +08**、`39/39 completed`、`error_case_count=0`、运行前 dirty flag `false`、`12 SUCCESS/27 OBJECT_DROPPED`、`13` 个主事件。它在本地 `artifacts/` 下、被 Git 忽略，**不是可在 GitHub 点击的公开证据链接**；原始正式发布数据仍是[仓库内正式套件](../reports/data/w03/w3_suite.json)。
+7. 对照复跑输出与发布目录，逐路径 SHA-256 比较 **39 份 `cases/*.csv` + 39 份 `points/*.csv` + 1 份 `sensitivity_events.csv`＝79/79 CSV 字节完全一致**；另核对 `position_samples`、三档摩擦、主规则、结局计数、9 组敏感性、10/20 ms 可见性汇总，以及 39 局的事件起止/接触失联时间/结局等核心字段均相等。可复核的对照方式是分别枚举两个目录的相对 `*.csv` 路径，计算 SHA-256 并检查两组键集合与每项哈希一致；只比较被实际验证的**数值 CSV 与结果字段**，不把含运行时间/路径的两个 `w3_suite.json` 说成逐字节一致。
+8. **跨检出哈希限制：** 克隆中的 `src/w2_pinch_lift.py`、`src/w3_contact.py`、`scripts/run_w3_suite.py` 等文本在 Windows 被检出为 CRLF，主工作树相应文件是 LF；因此两目录的**源文件原始字节 SHA-256 不相同**，且在主工作树直接调用当前验证器验证克隆目录会因其从主工作树解析 source path 而失败。把验证器的项目根明确设为克隆根再对克隆输出验证，则其内部自洽检查通过。两次 CSV 一致仍是**同一 Windows 主机、同一 Git 提交/依赖环境**的结果，不证明跨平台字节级复现。源码跨检出原始哈希的问题不能用“79/79 CSV 一致”掩盖；[模型 MJCF](../assets/mjcf/pinch_lift_v0.xml)因 LF 已固定，两处原始哈希一致。
+
+**仍待核验：** GitHub 远端 SHA／Issue 状态、项目所有者本人复核尚无本日志可确认的证据，不能写成已完成。当前正式 `error_case_count=0`，开发阶段的真实问题是上述审查/语义/字段缺口和一次复跑命令工作目录错误，不能编造仿真崩溃堆栈。
 
 ## 第 7 天｜原计划 2027-01-17，周日：项目所有者本人缓冲与复核（待办）
 

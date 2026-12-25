@@ -1,0 +1,44 @@
+{
+  "source_summary": "w3_suite.json",
+  "source_case_count": 39,
+  "primary_speed_threshold_m_s": 0.1,
+  "primary_min_side_normal_force_n": 0.05,
+  "selected_traces": {
+    "event": {
+      "case_id": "mu_1p5__center",
+      "trajectory_csv": "cases/mu_1p5__center.csv",
+      "output_figure": "event_trace.png",
+      "task_outcome": "SUCCESS",
+      "proxy_event_count": 1,
+      "sampled_rows": 454
+    },
+    "no_confirmed_event": {
+      "case_id": "mu_0p6__center",
+      "trajectory_csv": "cases/mu_0p6__center.csv",
+      "output_figure": "no_confirmed_event_trace.png",
+      "task_outcome": "OBJECT_DROPPED",
+      "proxy_event_count": 0,
+      "sampled_rows": 779
+    },
+    "task_failure": {
+      "case_id": "mu_1p5__diag_plus_25_15mm",
+      "trajectory_csv": "cases/mu_1p5__diag_plus_25_15mm.csv",
+      "output_figure": "task_failure_trace.png",
+      "task_outcome": "OBJECT_DROPPED",
+      "proxy_event_count": 1,
+      "sampled_rows": 785
+    }
+  },
+  "missing_trace_categories": [],
+  "matrix": {
+    "case_count": 39,
+    "position_count": 13,
+    "pad_mu_count": 3,
+    "populated_cells": 39,
+    "missing_cells": 0
+  },
+  "sensitivity": {
+    "settings_count": 9,
+    "missing_cells": 0
+  }
+}

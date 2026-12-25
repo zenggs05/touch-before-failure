@@ -1,0 +1,253 @@
+{
+  "case_id": "mu_1p5__seeded_02",
+  "mode": "formal",
+  "position_id": "seeded_02",
+  "object_xy_initial_m": [
+    0.013254,
+    0.001975
+  ],
+  "pad_slide_mu_set": 1.5,
+  "object_slide_mu_override": null,
+  "task_config": {
+    "approach_timeout_s": 1.2,
+    "close_timeout_s": 1.0,
+    "lift_timeout_s": 1.1,
+    "hold_duration_s": 0.4,
+    "grasp_target_m": 0.03,
+    "lift_target_m": 0.135,
+    "lift_threshold_m": 0.035
+  },
+  "git_commit_at_run": "c47ce4fbb88b623fe7019e12229ecac97f0dfbda",
+  "model_binary_sha256": "db058aa633ee0073bbf98a63e2df88c67dfe4b4d26b71cd701649080159710ce",
+  "model_source_sha256": "41ae9d611a170afc2d4a396eeddf032c07eae7cb277296225ca11ef60f4a1cd1",
+  "started_at": "2026-12-25T14:34:28+08:00",
+  "episode_id": "mu_1p5__seeded_02",
+  "effective_pad_object_slide_mu_observed": [
+    1.5
+  ],
+  "outcome": "SUCCESS",
+  "terminal_reason": "lift maintained with bilateral contact",
+  "elapsed_simulation_s": 0.9300000000000007,
+  "stage_events": [
+    {
+      "time_s": 0.0,
+      "event": "ENTER",
+      "phase": "APPROACH"
+    },
+    {
+      "time_s": 0.3860000000000003,
+      "event": "EXIT",
+      "phase": "APPROACH",
+      "duration_s": 0.3860000000000003,
+      "reason": "approach target reached"
+    },
+    {
+      "time_s": 0.3860000000000003,
+      "event": "ENTER",
+      "phase": "CLOSE_GRIPPER"
+    },
+    {
+      "time_s": 0.47400000000000037,
+      "event": "EXIT",
+      "phase": "CLOSE_GRIPPER",
+      "duration_s": 0.08800000000000008,
+      "reason": "bilateral pad-object contact established"
+    },
+    {
+      "time_s": 0.47400000000000037,
+      "event": "ENTER",
+      "phase": "LIFT_OBJECT"
+    },
+    {
+      "time_s": 0.5300000000000004,
+      "event": "EXIT",
+      "phase": "LIFT_OBJECT",
+      "duration_s": 0.055999999999999994,
+      "reason": "lift clearance and bilateral contact reached"
+    },
+    {
+      "time_s": 0.5300000000000004,
+      "event": "ENTER",
+      "phase": "HOLD_OBJECT"
+    },
+    {
+      "time_s": 0.9300000000000007,
+      "event": "EXIT",
+      "phase": "HOLD_OBJECT",
+      "duration_s": 0.40000000000000036,
+      "reason": "lift maintained with bilateral contact"
+    },
+    {
+      "time_s": 0.9300000000000007,
+      "event": "TERMINAL",
+      "phase": "HOLD_OBJECT",
+      "outcome": "SUCCESS",
+      "reason": "lift maintained with bilateral contact"
+    }
+  ],
+  "full_step_row_count": 466,
+  "point_row_count": 1821,
+  "label_counts": {
+    "NOT_EVALUABLE": 242,
+    "STABLE_CONTACT_PROXY": 208,
+    "TRANSIENT": 2,
+    "SLIP_PROXY": 14
+  },
+  "slip_proxy_events": [
+    {
+      "start_step_index": 245,
+      "end_step_index": 258,
+      "sample_count": 14,
+      "onset_time_s": 0.4900000000000004,
+      "end_time_s": 0.5160000000000003,
+      "phase_at_onset": "LIFT_OBJECT",
+      "confirmed": true,
+      "causal_confirmation_time_s": 0.5080000000000003
+    }
+  ],
+  "candidate_run_count": 2,
+  "first_slip_proxy_onset_time_s": 0.4900000000000004,
+  "first_confirmed_slip_proxy_time_s": 0.5080000000000003,
+  "bilateral_force_validity_loss_count": 2,
+  "bilateral_force_validity_loss_times_s": [
+    0.47800000000000037,
+    0.4840000000000004
+  ],
+  "first_bilateral_force_validity_loss_time_s": 0.47800000000000037,
+  "bilateral_geometric_contact_loss_count": 2,
+  "bilateral_geometric_contact_loss_times_s": [
+    0.47800000000000037,
+    0.4840000000000004
+  ],
+  "first_bilateral_geometric_contact_loss_time_s": 0.47800000000000037,
+  "first_table_recontact_after_departure_time_s": null,
+  "max_either_side_tangent_speed_weighted_m_s": 0.6068507164784753,
+  "status": "completed",
+  "effective_friction_check": "passed",
+  "trajectory_csv": "cases/mu_1p5__seeded_02.csv",
+  "contact_points_csv": "points/mu_1p5__seeded_02.csv",
+  "sensitivity": [
+    {
+      "speed_threshold_m_s": 0.05,
+      "consecutive_steps": 5,
+      "event_count": 1,
+      "candidate_run_count": 3,
+      "transient_run_count": 2,
+      "phase_at_onset_counts": {
+        "LIFT_OBJECT": 1
+      }
+    },
+    {
+      "speed_threshold_m_s": 0.05,
+      "consecutive_steps": 10,
+      "event_count": 1,
+      "candidate_run_count": 3,
+      "transient_run_count": 2,
+      "phase_at_onset_counts": {
+        "LIFT_OBJECT": 1
+      }
+    },
+    {
+      "speed_threshold_m_s": 0.05,
+      "consecutive_steps": 20,
+      "event_count": 0,
+      "candidate_run_count": 3,
+      "transient_run_count": 3,
+      "phase_at_onset_counts": {}
+    },
+    {
+      "speed_threshold_m_s": 0.1,
+      "consecutive_steps": 5,
+      "event_count": 1,
+      "candidate_run_count": 2,
+      "transient_run_count": 1,
+      "phase_at_onset_counts": {
+        "LIFT_OBJECT": 1
+      }
+    },
+    {
+      "speed_threshold_m_s": 0.1,
+      "consecutive_steps": 10,
+      "event_count": 1,
+      "candidate_run_count": 2,
+      "transient_run_count": 1,
+      "phase_at_onset_counts": {
+        "LIFT_OBJECT": 1
+      }
+    },
+    {
+      "speed_threshold_m_s": 0.1,
+      "consecutive_steps": 20,
+      "event_count": 0,
+      "candidate_run_count": 2,
+      "transient_run_count": 2,
+      "phase_at_onset_counts": {}
+    },
+    {
+      "speed_threshold_m_s": 0.2,
+      "consecutive_steps": 5,
+      "event_count": 1,
+      "candidate_run_count": 3,
+      "transient_run_count": 2,
+      "phase_at_onset_counts": {
+        "LIFT_OBJECT": 1
+      }
+    },
+    {
+      "speed_threshold_m_s": 0.2,
+      "consecutive_steps": 10,
+      "event_count": 0,
+      "candidate_run_count": 3,
+      "transient_run_count": 3,
+      "phase_at_onset_counts": {}
+    },
+    {
+      "speed_threshold_m_s": 0.2,
+      "consecutive_steps": 20,
+      "event_count": 0,
+      "candidate_run_count": 3,
+      "transient_run_count": 3,
+      "phase_at_onset_counts": {}
+    }
+  ],
+  "sampling_visibility": {
+    "every_5_steps": {
+      "stride_steps": 5,
+      "nominal_interval_s": 0.01,
+      "sampled_row_count": 94,
+      "reference_event_count": 1,
+      "events_with_at_least_one_observed_sample": 1,
+      "visibility": [
+        {
+          "onset_time_s": 0.4900000000000004,
+          "observed": true,
+          "first_visible_time_s": 0.4900000000000004,
+          "visible_delay_from_onset_s": 0.0
+        }
+      ],
+      "transient_candidate_run_count": 1,
+      "transient_runs_with_regular_grid_sample": 1,
+      "transient_runs_missed_by_regular_grid": 0
+    },
+    "every_10_steps": {
+      "stride_steps": 10,
+      "nominal_interval_s": 0.02,
+      "sampled_row_count": 47,
+      "reference_event_count": 1,
+      "events_with_at_least_one_observed_sample": 1,
+      "visibility": [
+        {
+          "onset_time_s": 0.4900000000000004,
+          "observed": true,
+          "first_visible_time_s": 0.5000000000000003,
+          "visible_delay_from_onset_s": 0.009999999999999953
+        }
+      ],
+      "transient_candidate_run_count": 1,
+      "transient_runs_with_regular_grid_sample": 1,
+      "transient_runs_missed_by_regular_grid": 0
+    }
+  },
+  "completed_at": "2026-12-25T14:34:28+08:00",
+  "metadata_json": "metadata/mu_1p5__seeded_02.json"
+}

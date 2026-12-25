@@ -1,2 +1,7 @@
 # Keep MJCF byte hashes stable across Windows checkouts with core.autocrlf.
 assets/mjcf/*.xml text eol=lf
+
+# W3 published evidence has byte-level SHA-256 manifests. Preserve generated
+# CSV/JSON/TXT bytes exactly across Windows, Linux and Git autocrlf checkouts.
+reports/data/w03/** -text
+reports/data/w03_pilot/** -text

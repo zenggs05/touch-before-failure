@@ -143,10 +143,14 @@ def _plot_trace(
             ax.axvline(event["causal_confirmation_time_s"], color="tab:red",
                        linestyle=":", alpha=0.75, linewidth=1)
 
+    annotation_note = (
+        "Shading: retrospective event window; red dotted line: first causal confirmation"
+        if events else "No confirmed proxy event; no event window or confirmation marker"
+    )
     fig.suptitle(
         f"W3 {category.replace('_', ' ')} | {case['case_id']} | "
         f"task={case['outcome']} | proxy events={len(events)}\n"
-        "Shading: retrospective event window; red dotted line: first causal confirmation"
+        f"{annotation_note}"
     )
     fig.tight_layout()
     fig.savefig(output_path, dpi=160)
@@ -219,8 +223,13 @@ def _plot_matrix(cases: list[dict], output_path: Path) -> dict:
                              ]
                 else:
                     value = "?" if np.isnan(event_grid[row, col]) else str(int(event_grid[row, col]))
+                text_color = "black"
+                if ax is axes[1] and not np.isnan(event_grid[row, col]):
+                    red, green, blue, _ = im.cmap(im.norm(event_grid[row, col]))
+                    brightness = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+                    text_color = "black" if brightness > 0.6 else "white"
                 ax.text(col, row, value, ha="center", va="center", fontsize=8,
-                        color="black" if ax is axes[0] else "white")
+                        color=text_color)
     axes[1].set_xticklabels(positions, rotation=50, ha="right")
     axes[1].set_xlabel("Predeclared initial-position ID")
     fig.suptitle(f"W3 fixed-condition matrix: {len(cases)} recorded cases; "
