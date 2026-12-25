@@ -136,6 +136,7 @@
 6. **首次干净检出暴露的可复现性问题（实际 2026-12-25 约 09:26 +08）：** 从提交 `5b497ff` 独立检出后运行 W2 suite，22 份 CSV 与已发布的本地证据逐字节一致，但 `assets/mjcf/pinch_lift_v0.xml` 的原始 SHA-256 变为 `b49ea683e59b3f6cd7c30a814ac6bd9db36df87638f5ba61a53eaf9bbf385e81`，不同于正式运行记录的 `41ae9d611a170afc2d4a396eeddf032c07eae7cb277296225ca11ef60f4a1cd1`。原因是 Windows 检出时的换行转换改变了 XML **文件字节**；不能因为数值 CSV 相同就掩盖模型哈希不符。此处是版本控制/证据链问题，不是夹爪动力学失败。
 7. **修复与第二次独立复跑（实际 2026-12-25 约 09:28 +08）：** 在 [`.gitattributes`](../.gitattributes) 为 `assets/mjcf/*.xml` 固定 `text eol=lf`，形成提交 `427a437`；再从该提交独立检出，执行 `uv sync --locked --extra dev --python 3.12`、`python scripts/run_w2_suite.py --output-dir artifacts/w02_clean_replay`、`python -m pytest -q` 和 `python -m ruff check src scripts tests`（`python` 为该检出 `.venv/Scripts/python.exe`）。模型原始哈希恢复为正式值，21 条 episode 的汇总与预声明矩阵一致；**22 份 CSV、4 张 PNG、1 个 MP4 共 27 个再生成文件与正式公开副本逐字节一致**。全仓库仍为 **20 passed**、Ruff **All checks passed**。这是**同一台 Windows 主机上的独立检出与锁定依赖复现**，不是跨机器或跨平台复现。再次复查 `uv sync --locked` 的输出为 `Resolved 29 packages`、`Checked 27 packages`。
 8. 发布清单中 29 个文件、34 个公开路径的文件大小与 SHA-256 已核对，Markdown 相对链接及常见凭据模式已检查，`git diff --check` 无输出；这些检查不保证绝对没有敏感信息。GitHub 推送和远端 Issue 更新应在实际成功后另行核对，不能仅以本地提交替代远端状态。
+9. **首次远端发布核对（实际 2026-12-25 约 09:39 +08）：** 提交 `e77b1cc` 连同 W2 实现、数据与文档推送到公开仓库 `zenggs05/touch-before-failure` 的 `main`；`git ls-remote origin refs/heads/main` 返回完整 SHA `e77b1cce7746f9a499fe119583e074dcaca49cae`。GitHub API 可读取 W2 实验报告、发布清单、基线 PNG 与 17,091 字节的仿真 MP4。此时 Issue #2 正文仍是旧的未勾选版本，不能把代码推送等同于 Issue 已同步；随后需提交本次验收状态并更新 Issue。
 
 ## 第 7 天｜原计划 2027-01-10，周日：缓冲与本人复核（不预填）
 
