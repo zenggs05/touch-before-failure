@@ -1,0 +1,47 @@
+W3 exploratory pilot / separate from the preregistered 39-condition matrix
+Local timezone: Asia/Shanghai
+Run start/end recorded by w3_suite.json: 2026-12-25 14:26:02 +08
+Git HEAD at pilot run: 14f2759092d65ca82fc1f1dcffc4f013bfbf81af
+Git worktree dirty at pilot run: true (W3 implementation and notes were uncommitted)
+Command: .\.venv\Scripts\python.exe scripts/run_w3_suite.py --mode pilot --output-dir reports/data/w03_pilot
+
+Observed stdout (exit code 0):
+[01/05] pilot_center_nominal: completed SUCCESS main_events=1
+[02/05] pilot_known_offset: completed OBJECT_DROPPED main_events=1
+[03/05] pilot_center_low_pad_mu: completed OBJECT_DROPPED main_events=0
+[04/05] pilot_no_close: completed GRASP_TIMEOUT main_events=0
+[05/05] pilot_object_mu_only: completed SUCCESS main_events=1
+run_status=complete completed=5/5
+
+Important checks, not formal results:
+- Nominal center pad-object effective sliding friction: 1.5; object-only change to
+  0.2 while pad stays 1.5 still yields effective 1.5. Changing both pad values
+  to 0.2 yields effective 0.2. This checks the W2 pad priority behavior.
+- The no-close fault produced zero pad-object point rows; its absent velocity
+  observations are NOT_EVALUABLE, not stable-contact negative examples.
+- A nominal SUCCESS and a known-offset OBJECT_DROPPED both produced a main
+  SLIP_PROXY event. The low-pad-mu dropped pilot produced no main event.
+  Therefore this proxy is not interchangeable with success/drop outcome.
+- Nominal SUCCESS first lost bilateral force validity at 0.460 s, before its
+  retrospective proxy onset 0.468 s and causal confirmation 0.486 s.
+  Known-offset failure first lost bilateral force validity at 0.476 s, before
+  onset 0.480 s and confirmation 0.498 s. No claim of pre-loss warning follows.
+
+Pre-formal implementation review found and repaired the following issues before
+this pilot; these were review/test findings, not invented runtime exceptions:
+- Initial point extraction omitted 2 contact-frame tangent vectors, four of
+  five effective friction components, and three local torque components;
+  expanded the point schema to preserve the full nine frame values, five
+  friction values and six force/torque values promised in the preregistration.
+- Initial online prefix state was named TRANSIENT even though an unfinished
+  candidate run could later be confirmed; renamed it PENDING_CANDIDATE and
+  reserved TRANSIENT for offline completed short runs.
+- Initial low-rate visibility helper appended a terminal sample outside the
+  fixed 5/10-step observation grid, potentially overstating visibility;
+  removed this extra sample and added short-input/integer-parameter tests.
+- Bilateral force-gate dropout and geometric bilateral contact loss were
+  initially conflated; now recorded as two distinct events with full time lists.
+
+Focused validation before pilot: 26 pytest tests passed; Ruff src/scripts/tests passed.
+No runtime exception was observed in these five pilot cases. Formal results and
+post-run checks are recorded separately under reports/data/w03/.
