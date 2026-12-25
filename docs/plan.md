@@ -63,4 +63,5 @@ W1 最终验收：能从零编写 MJCF；从 Python 控制模型；观察接触/
 - [x] 独立 pilot 五局验证：只改物体摩擦仍不能降低优先级更高的指垫—物体有效摩擦，禁闭合无指—物有效点；这些诊断不计入正式 39 局。[pilot 原始记录](../reports/data/w03_pilot/w3_suite.json)
 - [x] 正式 39/39 局完成、0 执行异常，12 `SUCCESS`、27 `OBJECT_DROPPED`；13 个主代理事件全部在 `μ=1.5`，其中 12 局成功。低摩擦 26 局都失败却无主事件，故不能称本标签能预测掉落。[实验报告](../reports/weekly/week_03.md) · [正式数据](../reports/data/w03/w3_suite.json)
 - [x] 保存 26,796 行逐步和 26,226 行逐点原始数据、每局元数据、原运行 119 文件 SHA-256 清单、五张图；原逐步 CSV 遗漏预声明的逐侧中位切速，之后从不可改写的逐点原始数据形成[独立派生表与来源证明](../reports/data/w03/derived_side_speed_median_provenance.json)，未修改原标签或阈值。全仓库 27 项测试及 Ruff 检查通过。[助手第一人称学习稿](../reports/weekly/week_03_learning_report.md)不是项目所有者本人学习完成证明。
+- [x] 独立干净克隆复跑 39 局，**79/79 份 CSV 字节一致**；[验证日志](../reports/data/w03/validation_log.txt)说明可复核范围与跨检出换行差异。2026-12-25 已推送 [公开仓库](https://github.com/zenggs05/touch-before-failure)，核对远端数据提交与 [W03-001 Issue #3](https://github.com/zenggs05/touch-before-failure/issues/3)。
 - [ ] 第 7 天原定 2027-01-17 的**项目所有者亲自复跑、手算标签窗口与解释错例**尚未发生；W4 控制比较、W5 学习模型、真实触觉/硬件验证也不能提前写成已完成。

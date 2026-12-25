@@ -84,8 +84,31 @@ Validation executed after collection
 - .\.venv\Scripts\python.exe -m pytest -q => 27 passed.
 - .\.venv\Scripts\python.exe -m ruff check src scripts tests
   => All checks passed.
-- Reports/figures and public Git index/remote were checked separately; any
-  eventual GitHub publication and Issue state must be confirmed after push.
+- A staged-publication audit found pilot 17/17 and formal 119/119 original
+  manifest entries byte-identical to Git index blobs; seven staged Markdown
+  files had 229/229 resolvable relative links and five PNGs decoded. An
+  heuristic scan of 153 staged text files found no private keys, token-like
+  strings, email addresses or local absolute paths; this is not a guarantee
+  against every possible sensitive disclosure.
+
+GitHub publication and real network/setup errors
+-----------------------------------------------
+- The first direct git push to github.com:443 failed with a connection reset;
+  an HTTP/1.1 retry timed out, while api.github.com remained reachable.
+  This was network routing, not a formal MuJoCo failure.
+- A Git Data API publication probe created an unreferenced commit object with
+  a different SHA because the API normalized the commit timezone. It did NOT
+  update the repository's main ref. Rather than publish rewritten history,
+  a temporary 127.0.0.1-only CONNECT tunnel to a reachable GitHub endpoint
+  was used for ordinary git push; TLS validation still targeted github.com.
+- The standard push succeeded, preserving the original local preregistration,
+  implementation, run-fix and publication commits. The remote main SHA after
+  the data push was 9540b6161de66b61b0f7465f21a9bb89818059fd, confirmed
+  by both git ls-remote and GitHub API. GitHub content API returned the W3
+  original sha256_manifest.json (12,935 bytes) and week_03.md report.
+- GitHub Issue #3 was created and verified OPEN at
+  https://github.com/zenggs05/touch-before-failure/issues/3 . A final
+  follow-up metadata/doc commit must be checked against remote main again.
 
 Interpretation limits
 ---------------------

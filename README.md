@@ -9,7 +9,7 @@
 
 `MuJoCo 基础 → 两指抓取任务 → 接触/滑移数据 → 规则控制基线 → 滑移预测 → 自适应控制 → OOD/消融 → 报告与展示`
 
-详细日期和验收标准见 [`docs/plan.md`](docs/plan.md)。W1 的[实验报告](reports/weekly/week_01.md)、[技术报告](reports/weekly/week_01_technical_report.md)、[学习报告](reports/weekly/week_01_learning_report.md)和[概念笔记](docs/w01_concept_research.md)记录基础实验。W2 按[原计划第 1—6 天的计划/实做日志](docs/w02_daily_plan_and_log.md)分组，原计划日期与实际操作日期分列；其[实验报告](reports/weekly/week_02.md)、[技术报告](reports/weekly/week_02_technical_report.md)、[学习报告](reports/weekly/week_02_learning_report.md)和[概念/论文查证](docs/w02_concept_research.md)分别记录可核对证据、实现、助手第一人称操作稿与资料依据。W3 的[预声明](docs/w03_preregistration.md)、[分日计划/实做日志](docs/w03_daily_plan_and_log.md)、[实验报告](reports/weekly/week_03.md)、[技术报告](reports/weekly/week_03_technical_report.md)、[学习报告](reports/weekly/week_03_learning_report.md)和[概念研究](docs/w03_concept_research.md)分别限定规则、保留实际执行日期与负结果。W1/W2 对应 [GitHub Issue #1](https://github.com/zenggs05/touch-before-failure/issues/1) 和 [Issue #2](https://github.com/zenggs05/touch-before-failure/issues/2)；W3 的[Issue 草稿](docs/github_issue_w03_001.md)不等于远端已创建。第一人称学习稿不表示项目所有者已亲手完成这些操作。
+详细日期和验收标准见 [`docs/plan.md`](docs/plan.md)。W1 的[实验报告](reports/weekly/week_01.md)、[技术报告](reports/weekly/week_01_technical_report.md)、[学习报告](reports/weekly/week_01_learning_report.md)和[概念笔记](docs/w01_concept_research.md)记录基础实验。W2 按[原计划第 1—6 天的计划/实做日志](docs/w02_daily_plan_and_log.md)分组，原计划日期与实际操作日期分列；其[实验报告](reports/weekly/week_02.md)、[技术报告](reports/weekly/week_02_technical_report.md)、[学习报告](reports/weekly/week_02_learning_report.md)和[概念/论文查证](docs/w02_concept_research.md)分别记录可核对证据、实现、助手第一人称操作稿与资料依据。W3 的[预声明](docs/w03_preregistration.md)、[分日计划/实做日志](docs/w03_daily_plan_and_log.md)、[实验报告](reports/weekly/week_03.md)、[技术报告](reports/weekly/week_03_technical_report.md)、[学习报告](reports/weekly/week_03_learning_report.md)和[概念研究](docs/w03_concept_research.md)分别限定规则、保留实际执行日期与负结果。W1/W2 对应 [GitHub Issue #1](https://github.com/zenggs05/touch-before-failure/issues/1) 和 [Issue #2](https://github.com/zenggs05/touch-before-failure/issues/2)；W3 已创建 [Issue #3](https://github.com/zenggs05/touch-before-failure/issues/3)，仓库内保留[任务清单](docs/github_issue_w03_001.md)。第一人称学习稿不表示项目所有者已亲手完成这些操作。
 
 ## 快速开始（Windows PowerShell）
 
@@ -53,7 +53,7 @@ W2 完整公开证据含 22 份 CSV、汇总 JSON、哈希清单、四张图和 
 
 W3 在 W2 控制器上按 `0.002 s` 物理步提取具名左右指垫—物体接触点，保存接触局部六维力/力矩、实际有效摩擦、同一世界接触点的 Jacobian 相对切速、逐侧聚合与在线/离线标签。正式运行前固定了 13 个位置 × 指垫滑动摩擦 `1.5/0.6/0.2` 的 **39 局**、双侧各 `0.05 N` 力门限及 `0.10 m/s` 连续 10 步的主规则；另有 5 局独立 pilot，不混入分母。正式结果 **39/39 完成、0 执行异常、12 SUCCESS、27 OBJECT_DROPPED**，主规则共 13 个事件，均发生在 `μ=1.5` 档；低摩擦 26 局虽全部任务失败，却没有主规则事件。这说明代理与结局**不能互换**，更不构成掉落前预警成绩。参考[实验报告](reports/weekly/week_03.md)与[正式数据](reports/data/w03/w3_suite.json)。
 
-正式逐步 CSV 原先遗漏了预声明中的逐侧**中位切速**；该字段随后仅由不改写的逐点原始数据生成[独立派生表](reports/data/w03/derived_side_speed_median.csv)，并保存[来源哈希与算法](reports/data/w03/derived_side_speed_median_provenance.json)。这不是重跑或修改标签。完整仓库本地检查 **27 项 pytest 通过**且 Ruff 通过；第 7 天（原计划 2027-01-17）项目所有者本人复核仍未发生。W4 控制对比和 W5 模型训练尚无完成结果。
+正式逐步 CSV 原先遗漏了预声明中的逐侧**中位切速**；该字段随后仅由不改写的逐点原始数据生成[独立派生表](reports/data/w03/derived_side_speed_median.csv)，并保存[来源哈希与算法](reports/data/w03/derived_side_speed_median_provenance.json)。这不是重跑或修改标签。同机独立干净克隆复跑的 **79/79 份 CSV 字节一致**，[验证日志](reports/data/w03/validation_log.txt)说明源文本跨检出的 LF/CRLF 限制。完整仓库本地检查 **27 项 pytest 通过**且 Ruff 通过；第 7 天（原计划 2027-01-17）项目所有者本人复核仍未发生。W4 控制对比和 W5 模型训练尚无完成结果。
 
 ## 仓库结构
 
