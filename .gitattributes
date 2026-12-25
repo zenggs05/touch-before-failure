@@ -1,0 +1,2 @@
+# Keep MJCF byte hashes stable across Windows checkouts with core.autocrlf.
+assets/mjcf/*.xml text eol=lf
