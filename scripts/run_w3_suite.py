@@ -357,6 +357,7 @@ def main() -> int:
     out = args.output_dir.resolve()
     if out.exists() and any(out.iterdir()):
         parser.error(f"refusing to overwrite nonempty output directory: {out}")
+    run_dirty = git_dirty()  # Capture before this run creates untracked data files.
     out.mkdir(parents=True, exist_ok=True)
     start = local_now()
     run_head = git_head()
@@ -387,7 +388,7 @@ def main() -> int:
         "run_command": [sys.executable, *sys.argv],
         "preregistration_commit": "14f2759",
         "git_commit_at_run": run_head,
-        "git_worktree_dirty_at_run": git_dirty(),
+        "git_worktree_dirty_at_run": run_dirty,
         "python_version": platform.python_version(),
         "numpy_version": np.__version__,
         "mujoco_version": mujoco.__version__,
